@@ -299,7 +299,7 @@ class ShoppingCart {
         throw new Error(`Not enough stock for "${item.product.name}" at checkout`);
       }
     }
-
+ 
     const total = this.getTotal();
     for (const item of this._items) {
       item.product.decreaseStock(item.quantity);
