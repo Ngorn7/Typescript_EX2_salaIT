@@ -303,7 +303,7 @@ class ShoppingCart {
     const total = this.getTotal(); 
     for (const item of this._items) {
       item.product.decreaseStock(item.quantity);
-    }
+    } 
     this.clearCart();
     return total;
   }
