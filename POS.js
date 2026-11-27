@@ -1,10 +1,5 @@
 "use strict";
-// mini-pos.ts
-// Mini Point of Sale (POS) System - TypeScript + OOP
-// Run with: npx ts-node mini-pos.ts   (or compile with tsc and run with node)
-// ============================================================
-// Helper validation functions
-// ============================================================
+Object.defineProperty(exports, "__esModule", { value: true });
 function assertPositive(value, label) {
     if (!Number.isFinite(value) || value <= 0) {
         throw new Error(`${label} must be a positive number (got: ${value})`);
@@ -15,9 +10,6 @@ function assertNonNegative(value, label) {
         throw new Error(`${label} cannot be negative (got: ${value})`);
     }
 }
-// ============================================================
-// 6. Abstraction + 1. Class & Object + 2. Constructor
-// ============================================================
 class BaseEntity {
     id;
     constructor(id) {
@@ -27,13 +19,8 @@ class BaseEntity {
         }
     }
 }
-// ============================================================
-// Product (Encapsulation, Getter/Setter, Static)
-// ============================================================
 class Product extends BaseEntity {
-    // 10. Static property
     static productCount = 0;
-    // 4. Encapsulation: private state
     _name;
     _price;
     _stock;
@@ -48,14 +35,12 @@ class Product extends BaseEntity {
         this.category = category;
         Product.productCount++;
     }
-    // 10. Static methods
     static getProductCount() {
         return Product.productCount;
     }
     static formatPrice(amount) {
         return `$${amount.toFixed(2)}`;
     }
-    // 9. Getter & Setter
     get name() {
         return this._name;
     }
@@ -69,7 +54,6 @@ class Product extends BaseEntity {
     get stock() {
         return this._stock;
     }
-    // Polymorphic hook: subclasses may override how the unit price is computed
     getUnitPrice() {
         return this._price;
     }
@@ -77,7 +61,7 @@ class Product extends BaseEntity {
         return `[${this.id}] ${this._name} | ${this.category} | ${Product.formatPrice(this.getUnitPrice())} | Stock: ${this._stock}`;
     }
     updatePrice(newPrice) {
-        this.price = newPrice; // goes through the validating setter
+        this.price = newPrice;
     }
     increaseStock(quantity) {
         assertPositive(quantity, "Quantity");
@@ -94,9 +78,6 @@ class Product extends BaseEntity {
         return this._stock >= quantity;
     }
 }
-// ============================================================
-// 3. Inheritance + 5. Polymorphism
-// ============================================================
 class PromotionalProduct extends Product {
     discountPercent;
     constructor(id, name, price, stock, category, discountPercent) {
@@ -113,9 +94,6 @@ class PromotionalProduct extends Product {
         return `${super.getInfo()} | ${this.discountPercent}% off`;
     }
 }
-// ============================================================
-// Customer
-// ============================================================
 class Customer extends BaseEntity {
     _name;
     _phone;
@@ -144,9 +122,6 @@ class Customer extends BaseEntity {
         return `[${this.id}] ${this._name} | Phone: ${this._phone}`;
     }
 }
-// ============================================================
-// Generic repository: stores entities and finds them by ID
-// ============================================================
 class Repository {
     items = [];
     add(item) {
@@ -173,9 +148,6 @@ class ProductManager extends Repository {
 }
 class CustomerManager extends Repository {
 }
-// ============================================================
-// CartItem
-// ============================================================
 class CartItem {
     product;
     _quantity;
@@ -204,9 +176,6 @@ class CartItem {
         return `${this.product.name} x${this._quantity} = ${Product.formatPrice(this.getSubtotal())}`;
     }
 }
-// ============================================================
-// ShoppingCart
-// ============================================================
 class ShoppingCart {
     _items = [];
     get items() {
@@ -219,7 +188,6 @@ class ShoppingCart {
         assertPositive(quantity, "Quantity");
         const existing = this.findItem(product.id);
         const newTotal = (existing?.quantity ?? 0) + quantity;
-        // Do not allow exceeding available stock
         if (!product.isAvailable(newTotal)) {
             throw new Error(`Not allowed! "${product.name}" has only ${product.stock} in stock`);
         }
@@ -260,12 +228,10 @@ class ShoppingCart {
         this._items.forEach((item) => console.log(`  - ${item.getInfo()}`));
         console.log(`  Total: ${Product.formatPrice(this.getTotal())}`);
     }
-    // Extra: complete the sale. Stock is deducted only at checkout.
     checkout() {
         if (this._items.length === 0) {
             throw new Error("Cart is empty, cannot checkout");
         }
-        // Validate everything first so a failure does not leave partial updates
         for (const item of this._items) {
             if (!item.product.isAvailable(item.quantity)) {
                 throw new Error(`Not enough stock for "${item.product.name}" at checkout`);
@@ -279,9 +245,6 @@ class ShoppingCart {
         return total;
     }
 }
-// ============================================================
-// Demo (main program)
-// ============================================================
 function requireProduct(manager, id) {
     const product = manager.findById(id);
     if (!product) {
@@ -300,21 +263,17 @@ function tryRun(action) {
 function main() {
     const products = new ProductManager();
     const customers = new CustomerManager();
-    // Register products
     products.add(new Product(1, "Coffee", 2.5, 10, "Drinks"));
     products.add(new PromotionalProduct(2, "Bread", 1.2, 20, "Bakery", 10));
     products.add(new Product(3, "Milk", 1.8, 5, "Dairy"));
-    // Register customer
     customers.add(new Customer(1, "Sokha", "012 345 678"));
     console.log("--- Customers ---");
     customers.displayAll();
     console.log(`\n--- Products (total created: ${Product.getProductCount()}) ---`);
     products.displayAll();
-    // Polymorphism: treat all printable entities uniformly
     console.log("\n--- Polymorphism ---");
     const everything = [...products.getAll(), ...customers.getAll()];
     everything.forEach((entity) => console.log(entity.getInfo()));
-    // Shopping flow
     console.log("\n--- Sales ---");
     const cart = new ShoppingCart();
     const coffee = requireProduct(products, 1);
@@ -322,7 +281,7 @@ function main() {
     const milk = requireProduct(products, 3);
     cart.addItem(coffee, 2);
     cart.addItem(bread, 3);
-    tryRun(() => cart.addItem(milk, 10)); // x exceeds stock (only 5)
+    tryRun(() => cart.addItem(milk, 10));
     cart.addItem(milk, 2);
     cart.updateItemQuantity(1, 3);
     cart.displayCart();
