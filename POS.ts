@@ -332,7 +332,6 @@ function main(): void {
   products.add(new Product(1, "Coffee", 2.5, 10, "Drinks"));
   products.add(new PromotionalProduct(2, "Bread", 1.2, 20, "Bakery", 10));
   products.add(new Product(3, "Milk", 1.8, 5, "Dairy"));
-
   customers.add(new Customer(1, "Sokha", "012 345 678"));
 
   console.log("--- Customers ---");
