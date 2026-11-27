@@ -279,7 +279,7 @@ class ShoppingCart {
   clearCart(): void {
     this._items = [];
   }
-
+ 
   displayCart(): void {
     console.log("\nCart:");
     if (this._items.length === 0) {
